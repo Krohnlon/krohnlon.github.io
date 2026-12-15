@@ -175,7 +175,7 @@ async function commit(ops){
 }
 async function change(msg,ops,next){
   const undo=ops.map(o=>{const b=books.get(o.id);
-    return o.set?{id:o.id,del:true}:o.del?{id:o.id,set:body(b)}:{id:o.id,fields:Object.fromEntries(Object.keys(o.fields).map(k=>[k,b?b[k]:k==="loans"?[]:""]))}});
+    return o.set?(b?{id:o.id,set:body(b)}:{id:o.id,del:true}):o.del?{id:o.id,set:body(b)}:{id:o.id,fields:Object.fromEntries(Object.keys(o.fields).map(k=>[k,b?b[k]:k==="loans"?[]:""]))}});
   $("toast").hidden=true;
   if(await commit(ops))toast(msg,[["Angre",async()=>{if(await commit(undo))toast("Angret")}],next&&["Skann neste",startScan]]);
 }
@@ -321,11 +321,24 @@ function bulkForm(){
   });
 }
 async function importJson(f){
-  let raw;try{raw=JSON.parse(await f.text());if(!Array.isArray(raw.books))throw 0}catch{return toast("Filen er ikke en kopi fra Boksamling.")}
-  const add=[];let dup=0;
-  for(const b of raw.books){if(!b||!str(b.title))continue;const v=clean("",b);if(books.has(b.id)||findSame(v)||add.some(y=>same(y.set,v)))dup++;else add.push({id:/^[\w-]{4,60}$/.test(b.id)?b.id:uid(),set:body(v)})}
-  if(!add.length)return toast("Alle bøkene i filen ligger allerede her.");
-  change(`${add.length} bøker hentet inn`+(dup?`, ${dup} fantes fra før`:""),add);
+  const bad=t=>open("Kopien kunne ikke hentes inn",[el("p",{},t),el("p",{class:"muted"},"Valgt fil: "+f.name)],"Velg en annen fil",()=>{$("fJson").click()});
+  let text,raw;
+  try{text=await f.text()}catch{return bad("Telefonen fikk ikke åpnet filen. Ligger den i en skytjeneste, må du laste den ned til telefonen først.")}
+  try{raw=JSON.parse(text.replace(/^\uFEFF/,""));if(!Array.isArray(raw.books))throw 0}catch{return bad("Dette er ikke en kopi fra Boksamling. Filen heter vanligvis «boksamling-» og en dato.")}
+  const file=new Map(),add=[]; // file: hele kopien, add: bare bøkene som mangler her
+  for(const b of raw.books){
+    if(!b||!str(b.title))continue;
+    const id=/^[\w-]{4,60}$/.test(b.id)?b.id:uid(),v=body(clean("",b));
+    file.set(id,v);if(!books.has(id)&&!findSame(v)&&!add.some(y=>same(y.set,v)))add.push({id,set:v});
+  }
+  const n=x=>x===1?"1 bok":x+" bøker";
+  if(!file.size)return bad("Kopien er tom.");
+  const whole=()=>[...all().filter(b=>!file.has(b.id)).map(b=>({id:b.id,del:true})),...[...file].map(([id,set])=>({id,set}))];
+  if(!books.size)return change(n(file.size)+" hentet inn",whole());
+  open("Hent inn kopi",[el("p",{},`Kopien har ${n(file.size)}. Du har ${n(books.size)} her fra før, og ${add.length===1?"1 bok":add.length||"ingen"} i kopien mangler her.`),
+    add.length>0&&el("p",{},el("button",{type:"button",onclick(){dlg.close();change(n(add.length)+" lagt til",add)}},"Legg bare til dem som mangler")),
+    el("p",{class:"muted"},"Gjenoppretter du hele kopien, blir bøker, lesestatus og utlån akkurat som i filen. Endringer du har gjort etterpå, forsvinner.")],
+    "Gjenopprett hele kopien",()=>{change(n(file.size)+" gjenopprettet",whole())});
 }
 
 /* ---------- oppstart ---------- */

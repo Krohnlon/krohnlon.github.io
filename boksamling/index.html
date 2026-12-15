@@ -29,14 +29,14 @@
     <aside><h2>Ute på lån</h2><div id="loans"></div>
       <details id="histBox" hidden><summary id="histSum"></summary><ul class="hist" id="hist"></ul></details></aside>
   </div>
-  <footer><div><p class="muted">Bøkene lagres bare på denne telefonen. Ta en kopi av og til. <span id="copyInfo"></span></p>
+  <footer><div><p class="muted">Bøkene lagres bare på denne telefonen. Ta en kopi av og til. <span id="copyInfo"></span> Versjon 2.</p>
       <label class="opt"><input type="checkbox" id="cLookup"><span>Slå opp tittel på nett når jeg skanner. Bare ISBN-nummeret sendes, til Nasjonalbiblioteket og Open Library.</span></label></div>
     <div class="acts"><button id="bBulk" disabled>Lim inn liste</button><button id="bExport" disabled>Lagre kopi</button><button id="bImport" disabled>Hent inn kopi</button><button class="main" id="bInstall" hidden>Installer appen</button></div></footer>
 </div>
 <dialog id="cam" aria-label="Skann strekkode"><video id="video" playsinline muted autoplay></video><div id="frame"></div><p id="camMsg" role="status"></p>
   <div id="camBar"><button id="bCamType">Skriv ISBN</button><button id="bTorch" hidden>Lys</button><button id="bCamClose">Avbryt</button></div></dialog>
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
-<input type="file" id="fJson" accept=".json,application/json" hidden>
+<input type="file" id="fJson" hidden>
 <datalist id="people"></datalist>
 <script src="zxing.js" defer></script>
 <script src="app.js" defer></script>
