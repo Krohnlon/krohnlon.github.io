@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.nb.no https://openlibrary.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1a17">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Boksamling</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <div class="in head"><h1>Boksamling</h1>
+    <div class="acts" id="scanbar"><button class="main" id="bScan" disabled>Skann strekkode</button><button id="bAdd" disabled>Skriv inn bok</button></div></div>
+  <div class="in"><div class="shelf" id="shelf" aria-hidden="true"></div></div><div class="board"></div>
+</header>
+<div class="in">
+  <p class="note" id="note" role="status" hidden></p>
+  <div class="tabs" id="tabs" role="group" aria-label="Filtrer bøker"></div>
+  <div class="cols">
+    <main>
+      <div class="tools"><input id="q" type="search" placeholder="Søk i bøker og låntakere" aria-label="Søk">
+        <select id="sort" aria-label="Sortering"><option value="author">Forfatter</option><option value="title">Tittel</option><option value="added">Sist lagt inn</option><option value="finished">Sist lest</option></select></div>
+      <ul class="list" id="list"><li class="empty">Henter bøkene …</li></ul>
+    </main>
+    <aside><h2>Ute på lån</h2><div id="loans"></div>
+      <details id="histBox" hidden><summary id="histSum"></summary><ul class="hist" id="hist"></ul></details></aside>
+  </div>
+  <footer><div><p class="muted">Bøkene lagres bare på denne telefonen. Ta en kopi av og til. <span id="copyInfo"></span></p>
+      <label class="opt"><input type="checkbox" id="cLookup"><span>Slå opp tittel på nett når jeg skanner. Bare ISBN-nummeret sendes, til Nasjonalbiblioteket og Open Library.</span></label></div>
+    <div class="acts"><button id="bBulk" disabled>Lim inn liste</button><button id="bExport" disabled>Lagre kopi</button><button id="bImport" disabled>Hent inn kopi</button><button class="main" id="bInstall" hidden>Installer appen</button></div></footer>
+</div>
+<dialog id="cam" aria-label="Skann strekkode"><video id="video" playsinline muted autoplay></video><div id="frame"></div><p id="camMsg" role="status"></p>
+  <div id="camBar"><button id="bCamType">Skriv ISBN</button><button id="bTorch" hidden>Lys</button><button id="bCamClose">Avbryt</button></div></dialog>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+<input type="file" id="fJson" accept=".json,application/json" hidden>
+<datalist id="people"></datalist>
+<script src="zxing.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
